@@ -76,6 +76,29 @@
         <p class="terms-error" id="terms-error" role="alert" aria-live="polite"></p>
         <button class="complete-button" id="complete-signup" type="button" disabled>동의하고 가입하기</button>
       </section>
+
+      <section class="account-type-panel" id="account-type-step" aria-labelledby="account-type-title" hidden>
+        <header class="step-header">
+          <button class="back-button" id="back-to-terms" type="button" aria-label="약관 동의로 돌아가기">←</button>
+          <strong>회원가입</strong>
+          <span aria-hidden="true"></span>
+        </header>
+        <div class="account-type-intro">
+          <h1 id="account-type-title">어떤 계정으로<br />시작할까요?</h1>
+          <p>한남게이를 이용할 계정 유형을 선택해 주세요.</p>
+        </div>
+        <!-- 식당용 계정이 추가되면 이 선택 영역 안에 같은 형태의 버튼을 추가합니다. -->
+        <div class="account-option-stack">
+          <button class="guest-account-button" id="create-guest-account" type="button">
+            <span class="account-option-copy">
+              <strong>손님용 계정 만들기</strong>
+              <small>좋아하는 식당을 찾고 소통해 보세요.</small>
+            </span>
+            <span class="account-option-symbol" aria-hidden="true">›</span>
+          </button>
+        </div>
+        <p class="account-type-error" id="account-type-error" role="alert" aria-live="polite"></p>
+      </section>
     </main>
 
     <dialog id="document-dialog" aria-labelledby="document-title">

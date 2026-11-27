@@ -1,9 +1,12 @@
 const signupPage = document.querySelector(".signup-page");
 const accountStep = document.querySelector("#account-step");
 const termsStep = document.querySelector("#terms-step");
+const accountTypeStep = document.querySelector("#account-type-step");
 const signupForm = document.querySelector("#signup-form");
 const completeButton = document.querySelector("#complete-signup");
 const termsError = document.querySelector("#terms-error");
+const accountTypeError = document.querySelector("#account-type-error");
+const createGuestAccountButton = document.querySelector("#create-guest-account");
 const allConsent = document.querySelector("#agree-all");
 const consentItems = [...document.querySelectorAll(".consent-item")];
 const requiredConsents = consentItems.filter((item) => item.dataset.required === "true");
@@ -70,10 +73,11 @@ function validateField(field) {
 }
 
 function showStep(step) {
-  const termsVisible = step === "terms";
-  accountStep.hidden = termsVisible;
-  termsStep.hidden = !termsVisible;
-  history.replaceState({ step }, "", step === "terms" ? "#terms" : "#signup");
+  accountStep.hidden = step !== "account";
+  termsStep.hidden = step !== "terms";
+  accountTypeStep.hidden = step !== "account-type";
+  const hashByStep = { account: "#signup", terms: "#terms", "account-type": "#account-type" };
+  history.replaceState({ step }, "", hashByStep[step]);
 }
 
 function updateConsentState() {
@@ -109,21 +113,21 @@ function consentRecords() {
   ];
 }
 
-async function submitSignup() {
+async function submitGuestSignup() {
   const endpoint = signupPage.dataset.signupEndpoint;
   if (!endpoint) {
-    termsError.textContent = "가입 서버가 아직 연결되지 않았습니다. 회원정보와 동의 상태는 이 화면에 그대로 유지됩니다.";
+    accountTypeError.textContent = "가입 서버가 아직 연결되지 않았습니다. 회원정보와 동의 상태는 이 화면에 그대로 유지됩니다.";
     return;
   }
-  completeButton.disabled = true;
-  completeButton.textContent = "가입 처리 중…";
-  termsError.textContent = "";
+  createGuestAccountButton.disabled = true;
+  createGuestAccountButton.classList.add("is-loading");
+  accountTypeError.textContent = "";
   try {
     const response = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       credentials: "same-origin",
-      body: JSON.stringify({ email: signupData.email, nickname: signupData.nickname, password: signupData.password, consents: consentRecords() }),
+      body: JSON.stringify({ accountType: "guest", email: signupData.email, nickname: signupData.nickname, password: signupData.password, consents: consentRecords() }),
     });
     if (!response.ok) throw new Error("signup_failed");
     const result = await response.json();
@@ -132,10 +136,10 @@ async function submitSignup() {
     }
     window.location.assign(result.redirectUrl);
   } catch {
-    termsError.textContent = "가입을 완료하지 못했습니다. 잠시 후 다시 시도해 주세요.";
-    updateConsentState();
+    accountTypeError.textContent = "가입을 완료하지 못했습니다. 잠시 후 다시 시도해 주세요.";
   } finally {
-    completeButton.textContent = "동의하고 가입하기";
+    createGuestAccountButton.disabled = false;
+    createGuestAccountButton.classList.remove("is-loading");
   }
 }
 
@@ -153,9 +157,18 @@ signupForm.addEventListener("submit", (event) => {
   showStep("terms");
 });
 document.querySelector("#back-to-account").addEventListener("click", () => showStep("account"));
+document.querySelector("#back-to-terms").addEventListener("click", () => showStep("terms"));
 allConsent.addEventListener("change", () => { consentItems.forEach((item) => { item.checked = allConsent.checked; }); updateConsentState(); });
 consentItems.forEach((item) => item.addEventListener("change", updateConsentState));
 document.querySelectorAll(".document-button").forEach((button) => button.addEventListener("click", () => openDocument(button.dataset.document)));
 document.querySelector("#close-dialog").addEventListener("click", () => dialog.close());
-completeButton.addEventListener("click", submitSignup);
+completeButton.addEventListener("click", () => {
+  if (!requiredConsents.every((item) => item.checked)) {
+    termsError.textContent = "필수 약관에 모두 동의해 주세요.";
+    return;
+  }
+  termsError.textContent = "";
+  showStep("account-type");
+});
+createGuestAccountButton.addEventListener("click", submitGuestSignup);
 updateConsentState();
