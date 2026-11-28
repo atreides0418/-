@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./styles.css?v=guest-profile-3" />
+    <link rel="stylesheet" href="./styles.css?v=guest-profile-4" />
   </head>
   <body>
     <!-- data-signup-endpoint는 실제 HTTPS 가입 API가 준비된 뒤에만 설정합니다. -->
@@ -116,7 +116,10 @@
           <div class="profile-editor-layout">
             <div class="avatar-editor">
               <div class="avatar-mask" id="avatar-mask" aria-label="프로필 사진 미리보기">
-                <span class="default-avatar" id="default-avatar" aria-hidden="true">🙂</span>
+                <svg class="default-avatar" id="default-avatar" viewBox="0 0 120 120" aria-hidden="true">
+                  <circle cx="60" cy="42" r="22" fill="currentColor" />
+                  <path d="M18 108c4-25 20-39 42-39s38 14 42 39" fill="currentColor" />
+                </svg>
                 <img id="avatar-image" alt="선택한 프로필 사진 미리보기" hidden />
               </div>
               <button class="avatar-edit-button" id="choose-avatar" type="button" aria-label="프로필 사진 선택 또는 변경">⌁</button>
@@ -183,25 +186,6 @@
           </div>
         </section>
 
-        <section class="account-details" aria-labelledby="account-details-title">
-          <div class="profile-control-heading"><h2 id="account-details-title">계정 정보</h2><p>비밀번호는 프로필에 공개되지 않아요.</p></div>
-          <div class="form-field">
-            <label for="guest-email">이메일 주소</label>
-            <input id="guest-email" type="email" inputmode="email" autocomplete="email" placeholder="이메일 주소" aria-describedby="guest-email-error" />
-            <p class="field-error" id="guest-email-error" aria-live="polite"></p>
-          </div>
-          <div class="form-field password-field">
-            <label for="guest-password">비밀번호</label>
-            <div class="password-input-wrap"><input id="guest-password" type="password" autocomplete="new-password" placeholder="8자 이상 입력해주세요" aria-describedby="guest-password-help guest-password-error" /><button class="password-toggle" type="button" data-password-toggle="guest-password">보기</button></div>
-            <p class="field-help" id="guest-password-help">8자 이상을 사용하고, 다른 서비스와 다른 비밀번호를 설정해 주세요.</p>
-            <p class="field-error" id="guest-password-error" aria-live="polite"></p>
-          </div>
-          <div class="form-field password-field">
-            <label for="guest-password-confirm">비밀번호 확인</label>
-            <div class="password-input-wrap"><input id="guest-password-confirm" type="password" autocomplete="new-password" placeholder="비밀번호를 한 번 더 입력해주세요" aria-describedby="guest-password-confirm-error" /><button class="password-toggle" type="button" data-password-toggle="guest-password-confirm">보기</button></div>
-            <p class="field-error" id="guest-password-confirm-error" aria-live="polite"></p>
-          </div>
-        </section>
         <p class="profile-setup-error" id="profile-setup-error" role="alert" aria-live="polite"></p>
         <button class="complete-button profile-create-button" id="profile-next" type="button" disabled>계정 만들기 <span aria-hidden="true">→</span></button>
       </section>
@@ -215,6 +199,6 @@
       <div id="document-content" class="document-content"></div>
       <a id="document-link" class="document-link" target="_blank" rel="noopener">전체 문서 보기</a>
     </dialog>
-    <script src="./app.js?v=guest-profile-3"></script>
+    <script src="./app.js?v=guest-profile-4"></script>
   </body>
 </html>

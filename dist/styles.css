@@ -434,7 +434,9 @@ button:focus-visible {
 }
 
 .default-avatar {
-  font-size: 2.5rem;
+  width: 76%;
+  height: 76%;
+  color: #d4d1cf;
 }
 
 .avatar-edit-button {

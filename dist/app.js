@@ -29,15 +29,12 @@ const profileElements = {
   y: document.querySelector("#avatar-y"),
   nicknameInput: document.querySelector("#guest-nickname"),
   bioInput: document.querySelector("#guest-bio"),
-  emailInput: document.querySelector("#guest-email"),
-  passwordInput: document.querySelector("#guest-password"),
-  confirmInput: document.querySelector("#guest-password-confirm"),
   nicknameCount: document.querySelector("#nickname-count"),
   bioCount: document.querySelector("#bio-count"),
 };
 
 const signupData = { email: "", nickname: "", password: "", profile: null, accountType: "guest" };
-const defaultProfile = () => ({ nickname: "", bio: "", email: "", password: "", passwordConfirm: "", accent: "tomato", background: "tomato", border: "color", imageUrl: "", imageFile: null, zoom: 1, x: 0, y: 0 });
+const defaultProfile = () => ({ nickname: "", bio: "", accent: "tomato", background: "tomato", border: "color", imageUrl: "", imageFile: null, zoom: 1, x: 0, y: 0 });
 let profile = defaultProfile();
 
 const signupFields = {
@@ -48,9 +45,6 @@ const signupFields = {
 
 const profileFields = {
   nickname: { input: profileElements.nicknameInput, error: document.querySelector("#guest-nickname-error"), validate: (value) => !value.trim() ? "닉네임을 입력해 주세요." : value.trim().length < 2 ? "닉네임은 2자 이상 입력해 주세요." : "" },
-  email: { input: profileElements.emailInput, error: document.querySelector("#guest-email-error"), validate: (value) => !value.trim() ? "이메일 주소를 입력해 주세요." : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim()) ? "" : "올바른 이메일 주소를 입력해 주세요." },
-  password: { input: profileElements.passwordInput, error: document.querySelector("#guest-password-error"), validate: (value) => value.length >= 8 ? "" : "비밀번호는 8자 이상으로 입력해 주세요." },
-  passwordConfirm: { input: profileElements.confirmInput, error: document.querySelector("#guest-password-confirm-error"), validate: (value) => !value ? "비밀번호를 다시 입력해 주세요." : value === profileElements.passwordInput.value ? "" : "비밀번호가 일치하지 않습니다." },
 };
 
 const documentSummaries = {
@@ -98,9 +92,6 @@ function updateProfilePreview() {
 function applyProfileInputs() {
   profileElements.nicknameInput.value = profile.nickname;
   profileElements.bioInput.value = profile.bio;
-  profileElements.emailInput.value = profile.email;
-  profileElements.passwordInput.value = profile.password;
-  profileElements.confirmInput.value = profile.passwordConfirm;
   profileElements.zoom.value = profile.zoom;
   profileElements.x.value = profile.x;
   profileElements.y.value = profile.y;
@@ -191,9 +182,8 @@ Object.entries(profileFields).forEach(([key, field]) => {
   field.input.addEventListener("blur", () => validateField(field));
   field.input.addEventListener("input", () => {
     profile[key] = field.input.value;
-    if (key === "nickname" || key === "password") updateProfilePreview();
-    if (field.error.textContent || key === "password") validateField(field);
-    if (key === "password") validateField(profileFields.passwordConfirm, Boolean(profileFields.passwordConfirm.input.value));
+    if (key === "nickname") updateProfilePreview();
+    if (field.error.textContent) validateField(field);
     updateProfilePreview();
   });
 });
@@ -213,7 +203,7 @@ createGuestAccountButton.addEventListener("click", () => { accountTypeError.text
 profileNextButton.addEventListener("click", () => {
   const invalidField = Object.values(profileFields).find((field) => !validateField(field));
   if (invalidField) return invalidField.input.focus();
-  signupData.email = profile.email.trim(); signupData.nickname = profile.nickname.trim(); signupData.password = profile.password;
+  signupData.nickname = profile.nickname.trim();
   signupData.profile = { bio: profile.bio.trim(), background: profile.background, avatarBorder: profile.border, avatarCrop: { zoom: profile.zoom, x: profile.x, y: profile.y }, hasAvatar: Boolean(profile.imageFile) };
   profileSetupError.textContent = "";
   showStep("terms");
@@ -237,9 +227,6 @@ document.querySelectorAll(".theme-choice").forEach((button) => button.addEventLi
 document.querySelectorAll(".accent-choice").forEach((button) => button.addEventListener("click", () => { profile.accent = button.dataset.accentChoice; applyProfileInputs(); }));
 document.querySelectorAll(".border-choice").forEach((button) => button.addEventListener("click", () => { profile.border = button.dataset.borderChoice; applyProfileInputs(); }));
 document.querySelector("#reset-profile").addEventListener("click", () => { removeAvatar(); profile = defaultProfile(); profileSetupError.textContent = ""; applyProfileInputs(); });
-document.querySelectorAll(".password-toggle").forEach((button) => button.addEventListener("click", () => {
-  const input = document.querySelector(`#${button.dataset.passwordToggle}`); const showing = input.type === "text"; input.type = showing ? "password" : "text"; button.textContent = showing ? "보기" : "숨기기";
-}));
 allConsent.addEventListener("change", () => { consentItems.forEach((item) => { item.checked = allConsent.checked; }); updateConsentState(); });
 consentItems.forEach((item) => item.addEventListener("change", updateConsentState));
 document.querySelectorAll(".document-button").forEach((button) => button.addEventListener("click", () => openDocument(button.dataset.document)));
@@ -260,7 +247,6 @@ completeButton.addEventListener("click", () => {
   submitGuestSignup();
 });
 
-const stepByHash = { "#signup": "account", "#terms": "terms", "#account-type": "account-type", "#guest-profile": "profile" };
-showStep(stepByHash[window.location.hash] || "account-type");
+showStep("account");
 applyProfileInputs();
 updateConsentState();
