@@ -2,6 +2,7 @@ const signupPage = document.querySelector(".signup-page");
 const accountStep = document.querySelector("#account-step");
 const termsStep = document.querySelector("#terms-step");
 const accountTypeStep = document.querySelector("#account-type-step");
+const restaurantStep = document.querySelector("#restaurant-step");
 const profileSetupStep = document.querySelector("#profile-setup-step");
 const signupForm = document.querySelector("#signup-form");
 const completeButton = document.querySelector("#complete-signup");
@@ -63,13 +64,15 @@ function validateField(field, showError = true) {
   return !message;
 }
 
-function showStep(step) {
+function showStep(step, historyMethod = "replaceState") {
   accountStep.hidden = step !== "account";
   termsStep.hidden = step !== "terms";
   accountTypeStep.hidden = step !== "account-type";
   profileSetupStep.hidden = step !== "profile";
-  const hashByStep = { account: "#signup", terms: "#terms", "account-type": "#account-type", profile: "#guest-profile" };
-  history.replaceState({ step }, "", hashByStep[step]);
+  restaurantStep.hidden = step !== "restaurant";
+  signupPage.classList.toggle("restaurant-active", step === "restaurant");
+  const hashByStep = { account: "#signup", terms: "#terms", "account-type": "#account-type", profile: "#guest-profile", restaurant: "#restaurant" };
+  if (historyMethod) history[historyMethod]({ step }, "", hashByStep[step]);
 }
 
 function updateConsentState() {
@@ -202,6 +205,21 @@ signupForm.addEventListener("submit", (event) => {
 document.querySelector("#back-to-account").addEventListener("click", () => showStep(signupData.profile ? "profile" : "account"));
 document.querySelector("#back-to-terms").addEventListener("click", () => showStep("terms"));
 document.querySelector("#back-to-account-type").addEventListener("click", () => showStep("account-type"));
+document.querySelector("#choose-restaurant").addEventListener("click", () => {
+  if (accountTypeStep.hidden || !requiredConsents.every((item) => item.checked)) return;
+  showStep("restaurant", "pushState");
+  window.scrollTo(0, 0);
+  document.querySelector("#restaurant-title").focus();
+});
+document.querySelector("#back-from-restaurant").addEventListener("click", () => history.back());
+window.addEventListener("popstate", (event) => {
+  if (event.state?.step === "restaurant" && requiredConsents.every((item) => item.checked)) {
+    showStep("restaurant", null);
+  } else if (!restaurantStep.hidden) {
+    showStep("account-type", null);
+    document.querySelector("#choose-restaurant").focus();
+  }
+});
 createGuestAccountButton.addEventListener("click", () => { accountTypeError.textContent = ""; showStep("profile"); profileElements.nicknameInput.focus(); });
 profileNextButton.addEventListener("click", () => {
   const invalidField = Object.values(profileFields).find((field) => !validateField(field));
