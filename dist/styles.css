@@ -1187,7 +1187,7 @@ legend {
 .input-with-count span, .textarea-with-count span { color: #64605f; }
 
 .profile-controls {
-  grid-template-columns: 1.05fr 1.9fr 1.75fr 1.7fr;
+  grid-template-columns: 1.05fr 1fr 1fr;
   max-width: 80rem;
   gap: 0;
   margin-top: 1.25rem;
@@ -1237,6 +1237,27 @@ legend {
 .profile-preview[data-border="pink"] .avatar-mask { border: 0.2rem solid #fff; outline: 0.17rem solid #ef77e5; outline-offset: 0.14rem; box-shadow: none; }
 
 .profile-controls .image-adjustments { border-radius: 1rem; }
+
+.activity-preview {
+  display: grid;
+  grid-template-columns: minmax(10rem, 0.75fr) minmax(0, 1.25fr);
+  align-items: center;
+  gap: 1.4rem;
+  max-width: 80rem;
+  margin: 1.3rem auto 0;
+  padding: 1rem 1.35rem;
+  border: 1px solid #eee8e5;
+  border-radius: 1.1rem;
+  background: rgb(255 255 255 / 78%);
+}
+
+.activity-preview-heading h2 { margin: 0; color: #201918; font-size: 1.08rem; letter-spacing: -0.06em; }
+.activity-preview-heading p { margin: 0.32rem 0 0; color: #827872; font-size: 0.78rem; letter-spacing: -0.035em; }
+.activity-metrics { display: grid; grid-template-columns: repeat(3, 1fr); }
+.activity-metrics > div { display: grid; grid-template-columns: 1.7rem auto; grid-template-rows: auto auto; column-gap: 0.4rem; align-items: center; min-width: 0; padding: 0 1rem; border-left: 1px solid #eee7e3; }
+.activity-metrics svg { grid-row: 1 / span 2; width: 1.35rem; height: 1.35rem; color: #f0441d; }
+.activity-metrics strong { color: #302724; font-size: 1rem; line-height: 1.1; }
+.activity-metrics span { overflow: hidden; color: #827872; font-size: 0.72rem; letter-spacing: -0.04em; text-overflow: ellipsis; white-space: nowrap; }
 .post-preview { max-width: 80rem; margin: 1.35rem auto 0; }
 .post-preview h2 { padding-left: 1.2rem; font-size: 1.35rem; }
 .post-preview h2::after { width: 4.1rem; margin-left: -0.15rem; }
@@ -1261,6 +1282,8 @@ legend {
   .profile-controls { grid-template-columns: 1fr; gap: 0.92rem; padding: 1rem; }
   .profile-controls fieldset { padding: 0.92rem 0 0; }
   .accent-choice-row, .profile-controls .choice-row { gap: 0.56rem; }
+  .activity-preview { grid-template-columns: 1fr; gap: 0.9rem; padding: 1rem; }
+  .activity-metrics > div { padding: 0 0.55rem; }
   .post-preview h2 { padding-left: 0.2rem; }
 }
 

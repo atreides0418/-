@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./styles.css?v=guest-profile-5" />
+    <link rel="stylesheet" href="./styles.css?v=guest-profile-6" />
   </head>
   <body>
     <!-- data-signup-endpoint는 실제 HTTPS 가입 API가 준비된 뒤에만 설정합니다. -->
@@ -146,17 +146,6 @@
 
         <section class="profile-controls" aria-label="프로필 꾸미기 설정">
           <div class="profile-control-heading"><h2>프로필 디자인</h2></div>
-          <fieldset class="accent-picker">
-            <legend>테마 색상</legend>
-            <div class="accent-choice-row" role="radiogroup" aria-label="프로필 테마 색상">
-              <button type="button" class="accent-choice is-selected" data-accent-choice="tomato" aria-pressed="true" aria-label="토마토색"></button>
-              <button type="button" class="accent-choice" data-accent-choice="yellow" aria-pressed="false" aria-label="노랑색"></button>
-              <button type="button" class="accent-choice" data-accent-choice="green" aria-pressed="false" aria-label="초록색"></button>
-              <button type="button" class="accent-choice" data-accent-choice="blue" aria-pressed="false" aria-label="파랑색"></button>
-              <button type="button" class="accent-choice" data-accent-choice="purple" aria-pressed="false" aria-label="보라색"></button>
-              <button type="button" class="accent-choice" data-accent-choice="pink" aria-pressed="false" aria-label="분홍색"></button>
-            </div>
-          </fieldset>
           <div class="image-adjustments" id="image-adjustments" hidden>
             <div class="adjustment-heading"><strong>사진 조절</strong><button id="remove-avatar" type="button">사진 삭제</button></div>
             <label for="avatar-zoom">확대</label><input id="avatar-zoom" type="range" min="1" max="2.5" step="0.05" value="1" />
@@ -184,6 +173,18 @@
           </fieldset>
         </section>
 
+        <section class="activity-preview" aria-label="가입 후 활동 미리보기">
+          <div class="activity-preview-heading">
+            <h2>내 활동</h2>
+            <p>계정을 만들면 내 기록이 여기에 쌓여요.</p>
+          </div>
+          <div class="activity-metrics">
+            <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-3-6 3V4Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"/></svg><strong>0</strong><span>저장한 식당</span></div>
+            <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"/></svg><strong>0</strong><span>좋아요</span></div>
+            <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v11H8l-3 3V5Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"/></svg><strong>0</strong><span>작성한 리뷰</span></div>
+          </div>
+        </section>
+
         <section class="post-preview" aria-label="게시물 미리보기">
           <h2>게시물</h2>
           <div class="empty-profile-content">
@@ -205,6 +206,6 @@
       <div id="document-content" class="document-content"></div>
       <a id="document-link" class="document-link" target="_blank" rel="noopener">전체 문서 보기</a>
     </dialog>
-    <script src="./app.js?v=guest-profile-5"></script>
+    <script src="./app.js?v=guest-profile-6"></script>
   </body>
 </html>
