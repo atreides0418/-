@@ -83,6 +83,9 @@ function updateProfilePreview() {
   profileElements.preview.dataset.background = profile.background;
   profileElements.preview.dataset.border = profile.border;
   profileElements.preview.dataset.accent = profile.accent;
+  profileSetupStep.dataset.background = profile.background;
+  const isCustomized = Boolean(profile.nickname || profile.bio || profile.imageFile || profile.accent !== "tomato" || profile.background !== "tomato" || profile.border !== "color");
+  profileSetupStep.classList.toggle("has-custom-profile", isCustomized);
   profileElements.nicknameCount.textContent = `${profile.nickname.length} / 20`;
   profileElements.bioCount.textContent = `${profile.bio.length} / 150`;
   profileElements.avatarImage.style.transform = `translate(${profile.x}%, ${profile.y}%) scale(${profile.zoom})`;
