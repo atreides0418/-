@@ -211,7 +211,10 @@ document.querySelector("#choose-restaurant").addEventListener("click", () => {
   window.scrollTo(0, 0);
   document.querySelector("#restaurant-title").focus();
 });
-document.querySelector("#back-from-restaurant").addEventListener("click", () => history.back());
+document.querySelector("#back-from-restaurant").addEventListener("click", () => {
+  showStep("account-type", "pushState");
+  document.querySelector("#choose-restaurant").focus();
+});
 window.addEventListener("popstate", (event) => {
   if (event.state?.step === "restaurant" && requiredConsents.every((item) => item.checked)) {
     showStep("restaurant", null);

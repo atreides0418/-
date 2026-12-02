@@ -1124,7 +1124,6 @@ legend {
   letter-spacing: -0.095em;
 }
 
-.profile-topbar .profile-back-button,
 .profile-topbar .reset-profile-button {
   position: absolute;
   width: 1px;
@@ -1135,6 +1134,20 @@ legend {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.profile-topbar .profile-back-button {
+  width: 2.35rem;
+  height: 2.35rem;
+  min-height: 2.35rem;
+  margin: 0;
+  border: 1px solid #eee2dd;
+  color: #403531;
+  background: rgb(255 255 255 / 78%);
+  box-shadow: none;
+  font-size: 1.45rem;
+}
+
+.profile-topbar .profile-back-button:hover { color: #fff; background: #f0441d; }
 
 .profile-setup-panel.has-custom-profile .profile-topbar .reset-profile-button {
   position: fixed;
