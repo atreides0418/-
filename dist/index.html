@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./styles.css?v=restaurant-account-2" />
+    <link rel="stylesheet" href="./styles.css?v=photo-picker" />
   </head>
   <body>
     <!-- data-signup-endpoint는 실제 HTTPS 가입 API가 준비된 뒤에만 설정합니다. -->
@@ -103,110 +103,98 @@
         <p class="account-type-error" id="account-type-error" role="alert" aria-live="polite"></p>
       </section>
 
-      <section class="profile-setup-panel" id="profile-setup-step" aria-labelledby="profile-setup-title" hidden>
-        <header class="profile-topbar">
-          <button class="back-button profile-back-button" id="back-to-account-type" type="button" aria-label="계정 유형 선택으로 돌아가기">←</button>
-          <div class="profile-brand" aria-label="한남게이">
-            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 22h22v14H13zM18 22v-3a6 6 0 0 1 12 0v3M9 20a5 5 0 1 1 5-5 7 7 0 0 1 13-5 7 7 0 0 1 13 5 5 5 0 1 1-5 5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2"/></svg>
-            <strong>한남게이</strong>
+      <section class="account-setup-step" id="profile-setup-step" aria-labelledby="profile-setup-title" hidden>
+        <div class="account-setup-editor">
+          <header class="step-header">
+            <button class="back-button" id="back-to-account-type" type="button" aria-label="계정 유형 선택으로 돌아가기">←</button>
+            <strong id="profile-setup-title" tabindex="-1">손님 계정 만들기</strong>
+            <span aria-hidden="true"></span>
+          </header>
+          <div class="account-setup-fields">
+            <div class="form-field">
+              <label for="guest-nickname">닉네임</label>
+              <div class="setup-counted-field">
+                <input id="guest-nickname" required autocomplete="username" maxlength="20" aria-describedby="guest-nickname-error nickname-count" />
+                <span id="nickname-count">0 / 20</span>
+              </div>
+              <p class="field-error" id="guest-nickname-error" aria-live="polite"></p>
+            </div>
+            <div id="guest-profile-upload"></div>
+            <div class="image-adjustments" id="image-adjustments" hidden>
+              <label for="avatar-zoom">사진 확대</label>
+              <input id="avatar-zoom" type="range" min="1" max="2.5" step="0.05" value="1" />
+              <label for="avatar-x">가로 위치</label>
+              <input id="avatar-x" type="range" min="-50" max="50" step="1" value="0" />
+              <label for="avatar-y">세로 위치</label>
+              <input id="avatar-y" type="range" min="-50" max="50" step="1" value="0" />
+            </div>
+            <div class="form-field">
+              <label for="guest-bio">자기소개 (선택)</label>
+              <div class="setup-counted-field">
+                <textarea id="guest-bio" rows="3" maxlength="150" aria-describedby="bio-count"></textarea>
+                <span id="bio-count">0 / 150</span>
+              </div>
+            </div>
+            <div class="form-field">
+              <label for="guest-background">프로필 배경</label>
+              <select id="guest-background">
+                <option value="tomato">코랄 그라데이션</option>
+                <option value="peach">라벤더 그라데이션</option>
+                <option value="sage">하늘색 그라데이션</option>
+                <option value="plum">연두색 그라데이션</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="guest-border">프로필 사진 테두리</label>
+              <select id="guest-border">
+                <option value="color">컬러 테두리</option>
+                <option value="double">이중 테두리</option>
+                <option value="basic">보라색 테두리</option>
+                <option value="pink">분홍색 이중 테두리</option>
+                <option value="none">테두리 없음</option>
+              </select>
+            </div>
+            <div class="setup-actions">
+              <button id="profile-next" type="button" disabled>계정 만들기</button>
+              <button class="small-action" id="reset-profile" type="button">설정 초기화</button>
+            </div>
           </div>
-          <button class="reset-profile-button" id="reset-profile" type="button">초기화</button>
-        </header>
-
-        <div class="profile-setup-hero">
-          <h1 id="profile-setup-title">내 계정을 설정해요</h1>
-          <p>한남게이에서 사용할 내 프로필을 꾸며보세요.</p>
         </div>
 
-        <section class="profile-preview" id="profile-preview" data-background="tomato" data-border="color" aria-label="내 프로필 미리보기">
-          <div class="profile-editor-layout">
-            <div class="avatar-editor">
-              <div class="avatar-mask" id="avatar-mask" aria-label="프로필 사진 미리보기">
-                <svg class="default-avatar" id="default-avatar" viewBox="0 0 120 120" aria-hidden="true">
+        <section class="restaurant-preview" aria-labelledby="guest-preview-title">
+          <h2 id="guest-preview-title">내 프로필 미리보기</h2>
+          <p class="restaurant-preview-note">설정한 프로필이 여기에 미리 표시돼요.</p>
+          <div class="restaurant-hero guest-hero" id="profile-preview" data-background="tomato" data-border="color">
+            <div class="restaurant-hero-profile">
+              <div class="guest-avatar">
+                <svg id="default-avatar" viewBox="0 0 120 120" aria-hidden="true">
                   <circle cx="60" cy="42" r="22" fill="currentColor" />
                   <path d="M18 108c4-25 20-39 42-39s38 14 42 39" fill="currentColor" />
                 </svg>
                 <img id="avatar-image" alt="선택한 프로필 사진 미리보기" hidden />
               </div>
-              <button class="avatar-edit-button" id="choose-avatar" type="button" aria-label="프로필 사진 선택 또는 변경">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.4-2h7.2L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Zm8 9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" fill="currentColor"/></svg>
-              </button>
-              <input class="sr-only" id="avatar-file" type="file" accept="image/jpeg,image/png,image/webp" />
-            </div>
-            <div class="profile-inputs">
-              <div class="form-field profile-field">
-                <label for="guest-nickname">닉네임</label>
-                <div class="input-with-count"><input id="guest-nickname" type="text" autocapitalize="none" autocomplete="username" maxlength="20" placeholder="닉네임을 입력하세요." aria-describedby="guest-nickname-error" /><span id="nickname-count">0 / 20</span></div>
-                <p class="field-error" id="guest-nickname-error" aria-live="polite"></p>
-              </div>
-              <div class="form-field profile-field">
-                <label for="guest-bio">자기소개 <span>(선택)</span></label>
-                <div class="textarea-with-count"><textarea id="guest-bio" maxlength="150" placeholder="자기소개를 입력해 보세요. (선택)"></textarea><span id="bio-count">0 / 150</span></div>
-              </div>
+              <h3 id="guest-preview-nickname">닉네임</h3>
+              <p id="guest-preview-bio"></p>
             </div>
           </div>
+          <section class="restaurant-posts" aria-labelledby="guest-activity-title">
+            <h3 id="guest-activity-title">내 활동</h3>
+            <p class="restaurant-preview-note">저장한 식당 0 · 좋아요 0 · 작성한 리뷰 0</p>
+          </section>
+          <section class="restaurant-posts" aria-labelledby="guest-posts-title">
+            <h3 id="guest-posts-title">게시물</h3>
+            <p class="restaurant-preview-note">아직 작성한 게시물이 없어요.</p>
+          </section>
         </section>
-
-        <section class="profile-controls" aria-label="프로필 꾸미기 설정">
-          <div class="profile-control-heading"><h2>프로필 디자인</h2></div>
-          <div class="image-adjustments" id="image-adjustments" hidden>
-            <div class="adjustment-heading"><strong>사진 조절</strong><button id="remove-avatar" type="button">사진 삭제</button></div>
-            <label for="avatar-zoom">확대</label><input id="avatar-zoom" type="range" min="1" max="2.5" step="0.05" value="1" />
-            <label for="avatar-x">가로 위치</label><input id="avatar-x" type="range" min="-50" max="50" step="1" value="0" />
-            <label for="avatar-y">세로 위치</label><input id="avatar-y" type="range" min="-50" max="50" step="1" value="0" />
-          </div>
-          <fieldset class="border-picker">
-            <legend>프로필 사진 테두리</legend>
-            <div class="choice-row" role="radiogroup" aria-label="프로필 사진 테두리">
-              <button type="button" class="border-choice is-selected" data-border-choice="color" aria-pressed="true" aria-label="컬러 테두리"></button>
-              <button type="button" class="border-choice" data-border-choice="double" aria-pressed="false" aria-label="이중 테두리"></button>
-              <button type="button" class="border-choice" data-border-choice="basic" aria-pressed="false" aria-label="보라색 테두리"></button>
-              <button type="button" class="border-choice" data-border-choice="pink" aria-pressed="false" aria-label="분홍색 이중 테두리"></button>
-              <button type="button" class="border-choice" data-border-choice="none" aria-pressed="false" aria-label="테두리 없음"></button>
-            </div>
-          </fieldset>
-          <fieldset class="theme-picker">
-            <legend>배경 그라데이션</legend>
-            <div class="choice-row" role="radiogroup" aria-label="프로필 배경 디자인">
-              <button type="button" class="theme-choice is-selected" data-background-choice="tomato" aria-pressed="true" aria-label="코랄 그라데이션"></button>
-              <button type="button" class="theme-choice" data-background-choice="peach" aria-pressed="false" aria-label="라벤더 그라데이션"></button>
-              <button type="button" class="theme-choice" data-background-choice="sage" aria-pressed="false" aria-label="하늘색 그라데이션"></button>
-              <button type="button" class="theme-choice" data-background-choice="plum" aria-pressed="false" aria-label="연두색 그라데이션"></button>
-            </div>
-          </fieldset>
-        </section>
-
-        <section class="activity-preview" aria-label="가입 후 활동 미리보기">
-          <div class="activity-preview-heading">
-            <h2>내 활동</h2>
-            <p>계정을 만들면 내 기록이 여기에 쌓여요.</p>
-          </div>
-          <div class="activity-metrics">
-            <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-3-6 3V4Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"/></svg><strong>0</strong><span>저장한 식당</span></div>
-            <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"/></svg><strong>0</strong><span>좋아요</span></div>
-            <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v11H8l-3 3V5Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"/></svg><strong>0</strong><span>작성한 리뷰</span></div>
-          </div>
-        </section>
-
-        <section class="post-preview" aria-label="게시물 미리보기">
-          <h2>게시물</h2>
-          <div class="empty-profile-content">
-            <svg viewBox="0 0 80 80" aria-hidden="true"><rect x="11" y="16" width="54" height="45" rx="5" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="50" cy="30" r="6" fill="none" stroke="currentColor" stroke-width="4"/><path d="m17 55 15-16 11 11 7-8 11 13" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/><path d="m58 7 2 8m8-3-6 6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="4"/></svg>
-            <p><strong>아직 작성한 게시물이 없어요.</strong><br />계정을 만들고 나면, 여기에 내가 올린 게시물을 볼 수 있어요.</p>
-          </div>
-        </section>
-
-        <p class="profile-setup-error" id="profile-setup-error" role="alert" aria-live="polite"></p>
-        <button class="complete-button profile-create-button" id="profile-next" type="button" disabled>계정 만들기 <span aria-hidden="true">→</span></button>
       </section>
-      <section class="restaurant-step" id="restaurant-step" aria-labelledby="restaurant-title" hidden>
-        <div class="restaurant-editor">
+      <section class="account-setup-step" id="restaurant-step" aria-labelledby="restaurant-title" hidden>
+        <div class="account-setup-editor">
           <header class="step-header">
             <button class="back-button" id="back-from-restaurant" type="button" aria-label="계정 유형 선택으로 돌아가기">←</button>
             <strong id="restaurant-title" tabindex="-1">식당 계정 만들기</strong>
             <span aria-hidden="true"></span>
           </header>
-          <div class="restaurant-fields">
+          <div class="account-setup-fields">
             <div class="form-field">
               <label for="restaurant-name">식당 이름</label>
               <input id="restaurant-name" required aria-describedby="restaurant-name-error" />
@@ -257,7 +245,7 @@
       <div id="document-content" class="document-content"></div>
       <a id="document-link" class="document-link" target="_blank" rel="noopener">전체 문서 보기</a>
     </dialog>
-    <script src="./restaurant.js?v=restaurant-account-2"></script>
-    <script src="./app.js?v=restaurant-account-2"></script>
+    <script src="./restaurant.js?v=photo-picker"></script>
+    <script src="./app.js?v=account-setup-form"></script>
   </body>
 </html>

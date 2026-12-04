@@ -1577,23 +1577,23 @@ dialog::backdrop {
   }
 }
 
-.restaurant-fields,
+.account-setup-fields,
 #menu-list {
   display: grid;
   gap: 0.65rem;
 }
 
-.signup-page.restaurant-active {
+.signup-page.account-setup-active {
   padding-inline: 0;
   place-items: start center;
 }
 
-.restaurant-step {
+.account-setup-step {
   width: 100%;
   min-width: 0;
 }
 
-.restaurant-editor,
+.account-setup-editor,
 .restaurant-preview > h2,
 .restaurant-preview-note,
 .restaurant-hero-profile,
@@ -1603,12 +1603,12 @@ dialog::backdrop {
   padding-inline: clamp(1rem, 5vw, 1.5rem);
 }
 
-.restaurant-fields {
+.account-setup-fields {
   gap: 1.35rem;
 }
 
-.restaurant-fields label,
-.restaurant-fields h2,
+.account-setup-fields label,
+.account-setup-fields h2,
 .menu-card legend {
   display: block;
   margin: 0 0 0.4rem;
@@ -1616,7 +1616,7 @@ dialog::backdrop {
   font-weight: 700;
 }
 
-.restaurant-fields textarea {
+.account-setup-fields textarea {
   display: block;
   width: 100%;
   padding: 0.75rem 0.95rem;
@@ -1629,20 +1629,67 @@ dialog::backdrop {
   resize: vertical;
 }
 
-.restaurant-fields textarea:focus {
+.account-setup-fields textarea:focus {
   outline: 0;
   border-color: #e55c45;
   box-shadow: 0 0 0 3px rgb(229 92 69 / 12%);
 }
 
-.image-picker input {
-  padding-block: 0.7rem;
+.photo-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+  min-height: 3.35rem;
+  padding: 0.3rem;
+  border: 1px solid #dedbd9;
+  border-radius: 0.65rem;
+  background: #fff;
 }
 
-.image-placeholder {
-  margin: 0.4rem 0 0;
+.photo-picker-action {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+}
+
+.photo-picker-caption {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  padding-inline: 1.15rem;
+  border-radius: 0.45rem;
+  background: #fff0eb;
+  color: #a63721;
+  font-weight: 700;
+}
+
+.photo-picker-action input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  height: 100%;
+  min-height: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.photo-picker-action:hover .photo-picker-caption {
+  background: #ffe1d6;
+}
+
+.photo-picker-action input:focus-visible + .photo-picker-caption {
+  outline: 2px solid #a63721;
+  outline-offset: 2px;
+}
+
+.photo-picker-name {
+  overflow: hidden;
+  padding-inline-end: 0.5rem;
   color: #625955;
   font-size: 0.85rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .image-selection {
@@ -1768,4 +1815,129 @@ dialog::backdrop {
 
 .restaurant-posts {
   background: var(--restaurant-page-background);
+}
+
+.setup-counted-field {
+  position: relative;
+}
+
+.setup-counted-field input {
+  padding-inline-end: 5rem;
+}
+
+.setup-counted-field textarea {
+  padding-block-end: 1.8rem;
+}
+
+.setup-counted-field span {
+  position: absolute;
+  inset-inline-end: 0.95rem;
+  color: #625955;
+  font-size: 0.8rem;
+  pointer-events: none;
+}
+
+.setup-counted-field input + span {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.setup-counted-field textarea + span {
+  bottom: 0.45rem;
+  inset-inline-end: 1.15rem;
+}
+
+.account-setup-fields select {
+  appearance: none;
+  width: 100%;
+  min-height: 3.35rem;
+  padding: 0 2.4rem 0 0.95rem;
+  border: 1px solid #dedbd9;
+  border-radius: 0.65rem;
+  color: #292523;
+  background:
+    linear-gradient(45deg, transparent 50%, #625955 50%) right 1.2rem center / 0.35rem 0.35rem no-repeat,
+    linear-gradient(135deg, #625955 50%, transparent 50%) right 0.85rem center / 0.35rem 0.35rem no-repeat,
+    #fff;
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+.account-setup-fields select:focus {
+  outline: 0;
+  border-color: #e55c45;
+  box-shadow: 0 0 0 3px rgb(229 92 69 / 12%);
+}
+
+.account-setup-fields .image-adjustments {
+  margin: 0;
+}
+
+.setup-actions {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.setup-actions button:disabled {
+  cursor: not-allowed;
+  background: #ed6048;
+  box-shadow: none;
+  opacity: 0.65;
+  transform: none;
+}
+
+.guest-hero {
+  background: linear-gradient(140deg, #ffd5c9, #fff7f3 70%);
+}
+
+.guest-hero[data-background="peach"] {
+  background: linear-gradient(140deg, #ead9ff, #f7f2ff 70%);
+}
+
+.guest-hero[data-background="sage"] {
+  background: linear-gradient(140deg, #cce9ff, #f2faff 70%);
+}
+
+.guest-hero[data-background="plum"] {
+  background: linear-gradient(140deg, #d8f4d2, #f5fcf2 70%);
+}
+
+.guest-avatar {
+  display: grid;
+  width: 4.5rem;
+  aspect-ratio: 1;
+  place-items: center;
+  overflow: hidden;
+  border: 2px solid #ed6048;
+  border-radius: 50%;
+  color: #f5f5f5;
+  background: #dedede;
+}
+
+.guest-avatar svg {
+  width: 78%;
+}
+
+.guest-avatar img {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: cover;
+}
+
+.guest-hero[data-border="double"] .guest-avatar {
+  border: 4px double #f38e34;
+}
+
+.guest-hero[data-border="basic"] .guest-avatar {
+  border-color: #916dff;
+}
+
+.guest-hero[data-border="pink"] .guest-avatar {
+  border: 4px double #ca43bd;
+}
+
+.guest-hero[data-border="none"] .guest-avatar {
+  border-color: transparent;
 }

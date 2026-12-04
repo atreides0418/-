@@ -33,20 +33,26 @@ function showImage(image, value) {
   else image.removeAttribute("src");
 }
 
-function attachImagePicker(container, id, title, onChange) {
+function attachImagePicker(container, id, title, onChange, { types, maxBytes = Infinity } = {}) {
   container.classList.add("image-picker");
   container.innerHTML = `
     <label for="${id}">${title}</label>
-    <input id="${id}" type="file" accept="image/*" aria-describedby="${id}-error" />
+    <div class="photo-picker-row">
+      <span class="photo-picker-action">
+        <input id="${id}" type="file" accept="${types ? types.join(",") : "image/*"}" aria-describedby="${id}-filename ${id}-error" />
+        <span class="photo-picker-caption" aria-hidden="true">사진 선택</span>
+      </span>
+      <span id="${id}-filename" class="photo-picker-name" role="status">선택한 사진 없음</span>
+    </div>
     <p id="${id}-error" class="field-error" role="status"></p>
-    <p class="image-placeholder">선택한 사진이 없습니다.</p>
     <div class="image-selection" hidden>
       <img alt="${title} 미리보기" />
       <button type="button" class="small-action" aria-label="${title} 삭제">사진 삭제</button>
     </div>`;
   const input = container.querySelector("input");
   const error = container.querySelector(".field-error");
-  const placeholder = container.querySelector(".image-placeholder");
+  const filename = container.querySelector(".photo-picker-name");
+  const caption = container.querySelector(".photo-picker-caption");
   const selection = container.querySelector(".image-selection");
   const image = selection.querySelector("img");
   let currentImage = null;
@@ -61,7 +67,9 @@ function attachImagePicker(container, id, title, onChange) {
     if (currentImage) URL.revokeObjectURL(currentImage.url);
     currentImage = value;
     selection.hidden = !value;
-    placeholder.hidden = Boolean(value);
+    filename.textContent = value ? value.file.name : "선택한 사진 없음";
+    filename.title = value ? value.file.name : "";
+    caption.textContent = value ? "사진 변경" : "사진 선택";
     showImage(image, value);
     onChange(value);
   }
@@ -69,16 +77,25 @@ function attachImagePicker(container, id, title, onChange) {
   input.addEventListener("change", async () => {
     const file = input.files[0];
     if (!file) return;
-    input.value = "";
     cancelPending();
     error.textContent = "";
     input.removeAttribute("aria-invalid");
+
+    const validType = types ? types.includes(file.type) : file.type.startsWith("image/");
+    if (!validType || file.size > maxBytes) {
+      input.value = "";
+      input.setAttribute("aria-invalid", "true");
+      error.textContent = types
+        ? "JPG, PNG, WebP 형식의 5MB 이하 사진만 선택할 수 있어요."
+        : "열 수 있는 이미지 파일을 선택해 주세요.";
+      return;
+    }
+
     const url = URL.createObjectURL(file);
     pendingUrl = url;
     const candidate = new Image();
     candidate.src = url;
     try {
-      if (!file.type.startsWith("image/")) throw new Error("invalid_image_type");
       await candidate.decode();
       if (pendingUrl !== url) return;
       pendingUrl = null;
@@ -86,6 +103,7 @@ function attachImagePicker(container, id, title, onChange) {
     } catch {
       if (pendingUrl !== url) return;
       cancelPending();
+      input.value = "";
       error.textContent = "열 수 있는 이미지 파일을 선택해 주세요.";
       input.setAttribute("aria-invalid", "true");
     }

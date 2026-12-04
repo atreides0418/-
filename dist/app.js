@@ -8,7 +8,6 @@ const signupForm = document.querySelector("#signup-form");
 const completeButton = document.querySelector("#complete-signup");
 const termsError = document.querySelector("#terms-error");
 const accountTypeError = document.querySelector("#account-type-error");
-const profileSetupError = document.querySelector("#profile-setup-error");
 const createGuestAccountButton = document.querySelector("#create-guest-account");
 const profileNextButton = document.querySelector("#profile-next");
 const allConsent = document.querySelector("#agree-all");
@@ -23,7 +22,6 @@ const profileElements = {
   preview: document.querySelector("#profile-preview"),
   avatarImage: document.querySelector("#avatar-image"),
   defaultAvatar: document.querySelector("#default-avatar"),
-  avatarFile: document.querySelector("#avatar-file"),
   imageAdjustments: document.querySelector("#image-adjustments"),
   zoom: document.querySelector("#avatar-zoom"),
   x: document.querySelector("#avatar-x"),
@@ -32,10 +30,14 @@ const profileElements = {
   bioInput: document.querySelector("#guest-bio"),
   nicknameCount: document.querySelector("#nickname-count"),
   bioCount: document.querySelector("#bio-count"),
+  previewNickname: document.querySelector("#guest-preview-nickname"),
+  previewBio: document.querySelector("#guest-preview-bio"),
+  backgroundSelect: document.querySelector("#guest-background"),
+  borderSelect: document.querySelector("#guest-border"),
 };
 
 const signupData = { email: "", nickname: "", password: "", profile: null, accountType: "guest" };
-const defaultProfile = () => ({ nickname: "", bio: "", accent: "tomato", background: "tomato", border: "color", imageUrl: "", imageFile: null, zoom: 1, x: 0, y: 0 });
+const defaultProfile = () => ({ nickname: "", bio: "", background: "tomato", border: "color", imageFile: null, zoom: 1, x: 0, y: 0 });
 let profile = defaultProfile();
 
 const signupFields = {
@@ -70,7 +72,7 @@ function showStep(step, historyMethod = "replaceState") {
   accountTypeStep.hidden = step !== "account-type";
   profileSetupStep.hidden = step !== "profile";
   restaurantStep.hidden = step !== "restaurant";
-  signupPage.classList.toggle("restaurant-active", step === "restaurant");
+  signupPage.classList.toggle("account-setup-active", step === "restaurant" || step === "profile");
   const hashByStep = { account: "#signup", terms: "#terms", "account-type": "#account-type", profile: "#guest-profile", restaurant: "#restaurant" };
   if (historyMethod) history[historyMethod]({ step }, "", hashByStep[step]);
 }
@@ -85,10 +87,8 @@ function updateConsentState() {
 function updateProfilePreview() {
   profileElements.preview.dataset.background = profile.background;
   profileElements.preview.dataset.border = profile.border;
-  profileElements.preview.dataset.accent = profile.accent;
-  profileSetupStep.dataset.background = profile.background;
-  const isCustomized = Boolean(profile.nickname || profile.bio || profile.imageFile || profile.accent !== "tomato" || profile.background !== "tomato" || profile.border !== "color");
-  profileSetupStep.classList.toggle("has-custom-profile", isCustomized);
+  profileElements.previewNickname.textContent = profile.nickname.trim() || "닉네임";
+  profileElements.previewBio.textContent = profile.bio.trim();
   profileElements.nicknameCount.textContent = `${profile.nickname.length} / 20`;
   profileElements.bioCount.textContent = `${profile.bio.length} / 150`;
   profileElements.avatarImage.style.transform = `translate(${profile.x}%, ${profile.y}%) scale(${profile.zoom})`;
@@ -101,29 +101,19 @@ function applyProfileInputs() {
   profileElements.zoom.value = profile.zoom;
   profileElements.x.value = profile.x;
   profileElements.y.value = profile.y;
-  document.querySelectorAll(".theme-choice").forEach((button) => {
-    const selected = button.dataset.backgroundChoice === profile.background;
-    button.classList.toggle("is-selected", selected); button.setAttribute("aria-pressed", String(selected));
-  });
-  document.querySelectorAll(".border-choice").forEach((button) => {
-    const selected = button.dataset.borderChoice === profile.border;
-    button.classList.toggle("is-selected", selected); button.setAttribute("aria-pressed", String(selected));
-  });
-  document.querySelectorAll(".accent-choice").forEach((button) => {
-    const selected = button.dataset.accentChoice === profile.accent;
-    button.classList.toggle("is-selected", selected); button.setAttribute("aria-pressed", String(selected));
-  });
+  profileElements.backgroundSelect.value = profile.background;
+  profileElements.borderSelect.value = profile.border;
   updateProfilePreview();
 }
 
-function removeAvatar() {
-  if (profile.imageUrl) URL.revokeObjectURL(profile.imageUrl);
-  profile.imageUrl = ""; profile.imageFile = null; profile.zoom = 1; profile.x = 0; profile.y = 0;
-  profileElements.avatarFile.value = "";
-  profileElements.avatarImage.hidden = true;
-  profileElements.avatarImage.removeAttribute("src");
-  profileElements.defaultAvatar.hidden = false;
-  profileElements.imageAdjustments.hidden = true;
+function updateGuestAvatar(image) {
+  profile.imageFile = image?.file ?? null;
+  profile.zoom = 1;
+  profile.x = 0;
+  profile.y = 0;
+  showImage(profileElements.avatarImage, image);
+  profileElements.defaultAvatar.hidden = Boolean(image);
+  profileElements.imageAdjustments.hidden = !image;
   applyProfileInputs();
 }
 
@@ -188,7 +178,6 @@ Object.entries(profileFields).forEach(([key, field]) => {
   field.input.addEventListener("blur", () => validateField(field));
   field.input.addEventListener("input", () => {
     profile[key] = field.input.value;
-    if (key === "nickname") updateProfilePreview();
     if (field.error.textContent) validateField(field);
     updateProfilePreview();
   });
@@ -204,7 +193,10 @@ signupForm.addEventListener("submit", (event) => {
 });
 document.querySelector("#back-to-account").addEventListener("click", () => showStep(signupData.profile ? "profile" : "account"));
 document.querySelector("#back-to-terms").addEventListener("click", () => showStep("terms"));
-document.querySelector("#back-to-account-type").addEventListener("click", () => showStep("account-type"));
+document.querySelector("#back-to-account-type").addEventListener("click", () => {
+  showStep("account-type");
+  createGuestAccountButton.focus();
+});
 document.querySelector("#choose-restaurant").addEventListener("click", () => {
   if (accountTypeStep.hidden || !requiredConsents.every((item) => item.checked)) return;
   showStep("restaurant", "pushState");
@@ -223,34 +215,41 @@ window.addEventListener("popstate", (event) => {
     document.querySelector("#choose-restaurant").focus();
   }
 });
-createGuestAccountButton.addEventListener("click", () => { accountTypeError.textContent = ""; showStep("profile"); profileElements.nicknameInput.focus(); });
+createGuestAccountButton.addEventListener("click", () => {
+  accountTypeError.textContent = "";
+  showStep("profile");
+  window.scrollTo(0, 0);
+  document.querySelector("#profile-setup-title").focus({ preventScroll: true });
+});
 profileNextButton.addEventListener("click", () => {
   const invalidField = Object.values(profileFields).find((field) => !validateField(field));
   if (invalidField) return invalidField.input.focus();
   signupData.nickname = profile.nickname.trim();
   signupData.profile = { bio: profile.bio.trim(), background: profile.background, avatarBorder: profile.border, avatarCrop: { zoom: profile.zoom, x: profile.x, y: profile.y }, hasAvatar: Boolean(profile.imageFile) };
-  profileSetupError.textContent = "";
   showStep("terms");
 });
 
-document.querySelector("#choose-avatar").addEventListener("click", () => profileElements.avatarFile.click());
-profileElements.avatarFile.addEventListener("change", () => {
-  const [file] = profileElements.avatarFile.files;
-  if (!file) return;
-  if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 5 * 1024 * 1024) {
-    profileSetupError.textContent = "JPG, PNG, WebP 형식의 5MB 이하 사진만 선택할 수 있어요."; profileElements.avatarFile.value = ""; return;
-  }
-  if (profile.imageUrl) URL.revokeObjectURL(profile.imageUrl);
-  profile.imageFile = file; profile.imageUrl = URL.createObjectURL(file); profile.zoom = 1; profile.x = 0; profile.y = 0;
-  profileElements.avatarImage.src = profile.imageUrl; profileElements.avatarImage.hidden = false; profileElements.defaultAvatar.hidden = true; profileElements.imageAdjustments.hidden = false; profileSetupError.textContent = "";
-  applyProfileInputs();
+const clearGuestAvatar = attachImagePicker(
+  document.querySelector("#guest-profile-upload"), "avatar-file", "프로필 사진", updateGuestAvatar,
+  { types: ["image/jpeg", "image/png", "image/webp"], maxBytes: 5 * 1024 * 1024 },
+);
+[[profileElements.zoom, "zoom"], [profileElements.x, "x"], [profileElements.y, "y"]].forEach(([input, key]) => {
+  input.addEventListener("input", () => {
+    profile[key] = Number(input.value);
+    updateProfilePreview();
+  });
 });
-document.querySelector("#remove-avatar").addEventListener("click", removeAvatar);
-[[profileElements.zoom, "zoom"], [profileElements.x, "x"], [profileElements.y, "y"]].forEach(([input, key]) => input.addEventListener("input", () => { profile[key] = Number(input.value); updateProfilePreview(); }));
-document.querySelectorAll(".theme-choice").forEach((button) => button.addEventListener("click", () => { profile.background = button.dataset.backgroundChoice; applyProfileInputs(); }));
-document.querySelectorAll(".accent-choice").forEach((button) => button.addEventListener("click", () => { profile.accent = button.dataset.accentChoice; applyProfileInputs(); }));
-document.querySelectorAll(".border-choice").forEach((button) => button.addEventListener("click", () => { profile.border = button.dataset.borderChoice; applyProfileInputs(); }));
-document.querySelector("#reset-profile").addEventListener("click", () => { removeAvatar(); profile = defaultProfile(); profileSetupError.textContent = ""; applyProfileInputs(); });
+[[profileElements.backgroundSelect, "background"], [profileElements.borderSelect, "border"]].forEach(([select, key]) => {
+  select.addEventListener("change", () => {
+    profile[key] = select.value;
+    updateProfilePreview();
+  });
+});
+document.querySelector("#reset-profile").addEventListener("click", () => {
+  profile = defaultProfile();
+  setFieldError(profileFields.nickname, "");
+  clearGuestAvatar();
+});
 allConsent.addEventListener("change", () => { consentItems.forEach((item) => { item.checked = allConsent.checked; }); updateConsentState(); });
 consentItems.forEach((item) => item.addEventListener("change", updateConsentState));
 document.querySelectorAll(".document-button").forEach((button) => button.addEventListener("click", () => openDocument(button.dataset.document)));
