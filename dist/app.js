@@ -138,10 +138,26 @@ function consentRecords() {
   ];
 }
 
+function createGuestHomeUser(serverUser = {}) {
+  return {
+    accountType: "guest",
+    displayName: serverUser.displayName || signupData.nickname || profile.nickname.trim(),
+    profileImageUrl: serverUser.profileImageUrl || (profileElements.avatarImage.hidden ? "" : profileElements.avatarImage.src),
+  };
+}
+
+function createRestaurantHomeUser(restaurant, serverUser = {}) {
+  return {
+    accountType: "restaurant",
+    displayName: serverUser.displayName || restaurant.restaurantName.trim(),
+    profileImageUrl: serverUser.profileImageUrl || restaurant.restaurantProfileImage?.url || "",
+  };
+}
+
 async function submitGuestSignup() {
   const endpoint = signupPage.dataset.signupEndpoint;
   if (!endpoint) {
-    termsError.textContent = "가입 서버가 아직 연결되지 않았습니다. 회원정보와 프로필 설정은 이 화면에 그대로 유지됩니다.";
+    window.showHomeScreen(createGuestHomeUser());
     return;
   }
   completeButton.disabled = true; completeButton.textContent = "가입 처리 중…"; termsError.textContent = "";
@@ -160,13 +176,65 @@ async function submitGuestSignup() {
     const response = await fetch(endpoint, { method: "POST", headers, credentials: "same-origin", body });
     if (!response.ok) throw new Error("signup_failed");
     const result = await response.json();
-    if (typeof result.redirectUrl !== "string" || !result.redirectUrl.startsWith("/")) throw new Error("missing_signup_redirect");
-    window.location.assign(result.redirectUrl);
+    window.showHomeScreen(createGuestHomeUser(result.user));
   } catch {
     termsError.textContent = "가입을 완료하지 못했습니다. 잠시 후 다시 시도해 주세요.";
     updateConsentState();
   } finally {
     completeButton.textContent = "동의하고 가입하기";
+  }
+}
+
+async function submitRestaurantSignup(restaurant) {
+  const endpoint = signupPage.dataset.signupEndpoint;
+  const createButton = document.querySelector("#restaurant-create");
+  const createError = document.querySelector("#restaurant-create-error");
+
+  if (!endpoint) {
+    window.showHomeScreen(createRestaurantHomeUser(restaurant));
+    return;
+  }
+
+  createButton.disabled = true;
+  createButton.textContent = "계정 생성 중…";
+  createError.textContent = "";
+
+  const payload = {
+    accountType: "restaurant",
+    email: signupData.email,
+    nickname: signupData.nickname,
+    password: signupData.password,
+    consents: consentRecords(),
+    restaurant: {
+      name: restaurant.restaurantName.trim(),
+      id: restaurant.restaurantId.trim(),
+      description: restaurant.restaurantDescription.trim(),
+      menus: restaurant.menus.map((menu) => ({
+        name: menu.menuName.trim(),
+        price: menu.menuPrice,
+        description: menu.menuDescription.trim(),
+      })),
+    },
+  };
+
+  try {
+    const body = new FormData();
+    body.append("signup", JSON.stringify(payload));
+    if (restaurant.restaurantProfileImage?.file) body.append("restaurantProfile", restaurant.restaurantProfileImage.file);
+    if (restaurant.restaurantBackgroundImage?.file) body.append("restaurantBackground", restaurant.restaurantBackgroundImage.file);
+    restaurant.menus.forEach((menu, index) => {
+      if (menu.menuImage?.file) body.append(`menuImage${index}`, menu.menuImage.file);
+    });
+
+    const response = await fetch(endpoint, { method: "POST", credentials: "same-origin", body });
+    if (!response.ok) throw new Error("signup_failed");
+    const result = await response.json();
+    window.showHomeScreen(createRestaurantHomeUser(restaurant, result.user));
+  } catch {
+    createError.textContent = "식당 계정을 생성하지 못했습니다. 잠시 후 다시 시도해 주세요.";
+  } finally {
+    createButton.disabled = false;
+    createButton.textContent = "식당 계정 만들기";
   }
 }
 
@@ -268,6 +336,10 @@ completeButton.addEventListener("click", () => {
   }
 
   submitGuestSignup();
+});
+
+window.addEventListener("restaurant-account-ready", (event) => {
+  submitRestaurantSignup(event.detail);
 });
 
 showStep("account");

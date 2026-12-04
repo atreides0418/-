@@ -154,6 +154,45 @@ const menuList = document.getElementById("menu-list");
 const addMenuButton = document.getElementById("add-menu");
 let nextMenuId = 0;
 
+const restaurantCreateButton = document.getElementById("restaurant-create");
+const restaurantCreateError = document.getElementById("restaurant-create-error");
+
+function validateRestaurantSetup() {
+  const restaurantNameInput = document.getElementById("restaurant-name");
+  const restaurantIdInput = document.getElementById("restaurant-id");
+  const restaurantNameError = document.getElementById("restaurant-name-error");
+  const restaurantIdError = document.getElementById("restaurant-id-error");
+  const restaurantNameMessage = restaurantNameInput.value.trim() ? "" : "식당 이름을 입력해 주세요.";
+  const restaurantIdMessage = validateRestaurantId(restaurantIdInput.value);
+
+  restaurantNameError.textContent = restaurantNameMessage;
+  restaurantIdError.textContent = restaurantIdMessage;
+  restaurantNameInput.setAttribute("aria-invalid", String(Boolean(restaurantNameMessage)));
+  restaurantIdInput.setAttribute("aria-invalid", String(Boolean(restaurantIdMessage)));
+
+  const invalidMenuPrice = [...document.querySelectorAll('#menu-list input[type="number"]')]
+    .find((input) => !input.validity.valid);
+  if (invalidMenuPrice) {
+    invalidMenuPrice.focus();
+    return false;
+  }
+  if (restaurantNameMessage) {
+    restaurantNameInput.focus();
+    return false;
+  }
+  if (restaurantIdMessage) {
+    restaurantIdInput.focus();
+    return false;
+  }
+  return true;
+}
+
+restaurantCreateButton.addEventListener("click", () => {
+  restaurantCreateError.textContent = "";
+  if (!validateRestaurantSetup()) return;
+  window.dispatchEvent(new CustomEvent("restaurant-account-ready", { detail: restaurantProfile }));
+});
+
 addMenuButton.addEventListener("click", () => {
   const id = `menu-${++nextMenuId}`;
   const menu = { menuName: "", menuImage: null, menuPrice: null, menuDescription: "" };
