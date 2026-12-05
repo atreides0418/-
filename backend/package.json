@@ -1,0 +1,30 @@
+{
+  "name": "hannamgai-backend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file=.env src/server.js",
+    "db:seed-development-legal": "node --env-file=.env database/seeds/development-legal.js",
+    "db:start": "node src/database/local-server.js start",
+    "db:stop": "node src/database/local-server.js stop",
+    "db:server-status": "node src/database/local-server.js status",
+    "db:migrate": "node --env-file=.env src/database/migrate.js",
+    "db:status": "node --env-file=.env src/database/migrate.js status",
+    "test": "node --env-file=.env --test --test-concurrency=1 tests/*.test.js",
+    "db:backup": "node --env-file=.env src/backup/cli.js create",
+    "db:backups": "node --env-file=.env src/backup/cli.js list",
+    "db:backup-verify": "node --env-file=.env src/backup/cli.js verify",
+    "db:restore-test": "node --env-file=.env src/backup/cli.js restore-test"
+  },
+  "dependencies": {
+    "argon2": "0.45.2",
+    "connect-pg-simple": "^10.0.0",
+    "express": "5.3.0",
+    "express-rate-limit": "8.7.5",
+    "express-session": "^1.19.0",
+    "multer": "2.5.0",
+    "node-pg-migrate": "^9.0.1",
+    "pg": "^8.23.1",
+    "sharp": "0.35.6"
+  }
+}

@@ -1,2 +1,11 @@
 .DS_Store
 Thumbs.db
+.local/
+.env
+.env.*
+!.env.example
+node_modules/
+
+*.dump
+*.backup
+backups/

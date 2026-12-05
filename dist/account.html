@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>한남게이 | 내 계정</title>
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/account.css"></head>
+<body><main class="signup-page"><div class="account-shell">
+<header class="step-header"><a href="/home" aria-label="홈으로">←</a><strong>한남게이</strong><button id="logout" class="small-action" hidden>로그아웃</button></header>
+<p class="terms-notice">개발 테스트 환경입니다. <a href="/feed">게시물 피드 보기</a></p>
+<p id="notice" role="status" aria-live="polite"></p>
+<section id="login-view" hidden><h2>로그인</h2><form id="login-form">
+<label for="login-email">이메일</label><input id="login-email" type="email" required autocomplete="email">
+<label for="login-password">비밀번호</label><input id="login-password" type="password" required autocomplete="current-password">
+<button type="submit">로그인</button></form><p><a href="/signup">회원가입</a> · <a href="/reset-password">비밀번호 재설정</a></p></section>
+<section id="reset-view" hidden><h2>비밀번호 재설정</h2><form id="reset-request"><label for="reset-email">이메일</label><input id="reset-email" type="email" required><button>재설정 요청</button></form>
+<form id="reset-confirm" hidden><label for="new-password">새 비밀번호 (8~128자)</label><input id="new-password" type="password" minlength="8" maxlength="128" required autocomplete="new-password"><button>비밀번호 변경</button></form></section>
+<section id="guest-view" hidden><h2>내 프로필</h2><p>저장한 프로필을 여기에서 관리할 수 있어요.</p>
+<div id="saved-profile-preview" class="restaurant-hero guest-hero" data-background="tomato" data-border="color"><div class="restaurant-hero-profile"><div class="guest-avatar"><svg id="saved-default-avatar" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="42" r="22" fill="currentColor"/><path d="M18 108c4-25 20-39 42-39s38 14 42 39" fill="currentColor"/></svg><img id="saved-avatar" alt="내 프로필 사진" hidden></div><h3 id="saved-nickname"></h3><p id="saved-bio"></p></div></div>
+<form id="profile-form"><label for="profile-nickname">닉네임</label><input id="profile-nickname" required>
+<label for="profile-bio">자기소개</label><textarea id="profile-bio" rows="3"></textarea>
+<label for="profile-background">프로필 배경</label><select id="profile-background"><option value="tomato">코랄</option><option value="peach">라벤더</option><option value="sage">하늘색</option><option value="plum">연두색</option></select>
+<label for="profile-border">사진 테두리</label><select id="profile-border"><option value="color">컬러</option><option value="double">이중</option><option value="basic">보라색</option><option value="pink">분홍색</option><option value="none">없음</option></select>
+<label for="profile-zoom">사진 확대</label><input id="profile-zoom" type="range" min="1" max="2.5" step="0.05">
+<label for="profile-x">가로 위치</label><input id="profile-x" type="range" min="-50" max="50" step="1">
+<label for="profile-y">세로 위치</label><input id="profile-y" type="range" min="-50" max="50" step="1">
+<button>프로필 저장</button></form><div id="avatar-control"></div></section>
+<section id="operator-view" hidden><h2>내 식당</h2><div id="restaurant-list"></div><button id="refresh-stores" class="small-action">식당 목록 새로고침</button>
+<div id="store-editor" hidden><h3 id="store-heading"></h3><form id="store-form"><label for="store-name">식당명</label><input id="store-name" required><label for="store-description">식당 소개</label><textarea id="store-description" rows="3"></textarea><button>식당 정보 저장</button></form>
+<div id="store-images"></div><h3>메뉴 관리</h3><div id="managed-menus"></div><button id="new-menu">메뉴 추가</button>
+<section id="owner-controls" hidden><h3>운영자 초대</h3><form id="invite-form"><label for="invite-user">초대할 운영자의 사용자 ID</label><input id="invite-user" required><button>초대하기</button></form>
+<form id="revoke-form"><label for="revoke-id">취소할 초대 ID</label><input id="revoke-id" required><button>초대 취소</button></form></section><div id="members"></div></div>
+<h3>받은 초대</h3><p>수락에는 초대 링크가 필요해요. 현재 실제 초대 메일은 발송되지 않습니다.</p><div id="invitations"></div></section>
+<section id="invitation-view" hidden><h2>식당 초대</h2><p>초대받은 운영자 계정으로 로그인한 뒤 수락해 주세요. 로그인 화면으로 이동했다면 로그인 후 원래 초대 링크를 다시 열어 주세요.</p><button id="accept-invitation">초대 수락</button><a href="/login">로그인</a></section>
+<section id="delete-account-section" hidden><h2>계정 삭제</h2><p>계정 삭제는 되돌릴 수 없어요.</p><button id="open-delete-account" type="button" class="small-action">계정 삭제 안내 보기</button>
+<form id="delete-account-form" hidden><p>이메일, 닉네임, 프로필, 개인 게시물·사진·영상, 동의·초대 기록을 삭제합니다. 식당과 메뉴는 유지하며, 소유자 또는 식당 공식 게시물 작성자는 탈퇴가 제한됩니다.</p><p>파일 정리가 끝나야 삭제 완료입니다. 정리가 지연되면 로그인은 차단되고 이메일·닉네임은 완료 전까지 재사용할 수 없습니다. 과거 소유권 기록이 없는 파일은 임의로 삭제하지 않습니다.</p>
+<label for="delete-account-password">현재 비밀번호</label><input id="delete-account-password" type="password" required autocomplete="current-password" maxlength="128">
+<label><input id="delete-account-confirm" type="checkbox" required> 삭제 내용을 확인했으며 계정을 영구 삭제합니다.</label>
+<button type="submit">확인하고 계정 영구 삭제</button><button id="cancel-delete-account" type="button" class="small-action">취소</button></form></section>
+</div></main><script src="/api.js"></script><script src="/account.js"></script></body></html>

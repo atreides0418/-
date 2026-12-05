@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.local/
+*.log
+
+# Defense in depth: backups must live outside this repository
+*.dump
+*.backup
+backups/

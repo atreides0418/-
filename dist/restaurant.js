@@ -8,7 +8,7 @@ const restaurantProfile = {
 };
 
 function validateRestaurantId(value) {
-  return value.trim() ? "" : "식당 ID를 입력해 주세요.";
+  return /^[a-zA-Z0-9_-]{3,30}$/.test(value.trim()) ? "" : "식당 ID는 영문·숫자·_·-로 3~30자 입력해 주세요.";
 }
 
 function bindRestaurantField(fieldId, property, render, validate) {
@@ -33,7 +33,7 @@ function showImage(image, value) {
   else image.removeAttribute("src");
 }
 
-function attachImagePicker(container, id, title, onChange, { types, maxBytes = Infinity } = {}) {
+function attachImagePicker(container, id, title, onChange, { types = ['image/jpeg','image/png','image/webp'], maxBytes = 5*1024*1024 } = {}) {
   container.classList.add("image-picker");
   container.innerHTML = `
     <label for="${id}">${title}</label>
@@ -155,6 +155,7 @@ const addMenuButton = document.getElementById("add-menu");
 let nextMenuId = 0;
 
 addMenuButton.addEventListener("click", () => {
+  if(restaurantProfile.menus.length>=20){document.querySelector('#restaurant-error').textContent='메뉴는 최대 20개까지 추가할 수 있어요.';return;}
   const id = `menu-${++nextMenuId}`;
   const menu = { menuName: "", menuImage: null, menuPrice: null, menuDescription: "" };
   restaurantProfile.menus.push(menu);
@@ -170,7 +171,7 @@ addMenuButton.addEventListener("click", () => {
     <div class="menu-upload"></div>
     <div class="form-field">
       <label for="${id}-price">메뉴 가격</label>
-      <input id="${id}-price" type="number" min="0" step="any" inputmode="decimal" data-field="menuPrice" aria-describedby="${id}-price-error" />
+      <input id="${id}-price" type="text" inputmode="numeric" data-field="menuPrice" aria-describedby="${id}-price-error" />
       <p id="${id}-price-error" class="field-error" aria-live="polite"></p>
     </div>
     <div class="form-field">
@@ -184,11 +185,11 @@ addMenuButton.addEventListener("click", () => {
   });
   card.querySelectorAll("[data-field]").forEach((input) => {
     input.addEventListener("input", () => {
-      if (input.type === "number") {
-        const message = input.validity.valid ? "" : "0 이상의 숫자를 입력해 주세요.";
+      if (input.dataset.field === "menuPrice") {
+        const message = input.value===''||/^\d+$/.test(input.value) ? "" : "가격은 0 이상의 정수 원화로 입력해 주세요.";
         input.setAttribute("aria-invalid", String(Boolean(message)));
         document.getElementById(`${id}-price-error`).textContent = message;
-        menu.menuPrice = message || input.value === "" ? null : input.valueAsNumber;
+        menu.menuPrice = input.value === "" ? null : input.value;
       } else {
         menu[input.dataset.field] = input.value;
       }

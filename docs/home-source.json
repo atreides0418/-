@@ -1,0 +1,11 @@
+{
+  "repository": "atreides0418/-",
+  "branch": "main",
+  "commit": "8cd18fe33b447c74070042a27e973b28b8a1a877",
+  "sourceFiles": [
+    "dist/index.html (home-screen section only)",
+    "dist/styles.css (Shared home screen only; account-create rules excluded)",
+    "dist/home.js (adapted to server authentication)"
+  ],
+  "homeCssSha256": "751d219a804ccd9fc0a5300b39a6fd729e5d66c12319766034e934c2598d2c0c"
+}

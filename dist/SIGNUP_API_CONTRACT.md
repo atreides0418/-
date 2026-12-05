@@ -1,6 +1,10 @@
-# 회원가입·동의 저장 서버 계약 (출시 전 구현 필요)
+# 회원가입·동의 저장 서버 계약 — DB-6 연결 안내
 
-현재 프로젝트는 정적 프런트엔드만 포함합니다. `data-signup-endpoint`를 설정하기 전에 아래 서버 계약을 구현해야 합니다.
+> 최신 승인 정책: 이메일 인증을 사용하지 않습니다. 가입 시 이메일·프로필·Argon2id 비밀번호 해시를 저장하고 계정을 즉시 active로 생성합니다. 가입 후 /login으로 이동하며 이메일 인증·재발송 API는 제거되었습니다. 기존 pending 계정은 active로 전환하고 email_verified_at은 조작하지 않습니다. 아래 과거 단계의 이메일 인증 필수 설명보다 이 정책이 우선합니다. 식당 운영 승인과 세션·CSRF·계정 정지 제한은 유지됩니다.
+
+DB-6에서 기존 정적 화면을 Node.js/Express API와 연결했습니다. 현재 계약의 기준은 `backend/API.md`, 인증은 `backend/AUTH.md`, 개발 실행은 `backend/WEB.md`입니다. 웹과 API는 http://127.0.0.1:3001 에서 함께 제공합니다.
+
+**아래 내용은 초기 설계 초안입니다. 현재 구현과 충돌하면 위 백엔드 문서를 우선합니다.** 현재 동의 종류는 service_terms와 personal_data_collection이며 버전은 client-config의 유효 문서를 사용합니다. 가입 성공은 201/pending/nextAction=verify_email이고 redirectUrl은 없습니다. 모든 상태 변경 요청에는 CSRF가 필요합니다. 실제 이메일은 보내지 않으며 개발 인증은 서버 로컬 콘솔에서 진행합니다. 기존 초안에 있는 draft 버전·개인정보 동의 이름을 새 요청에 복사하지 않습니다.
 
 ## 요청
 

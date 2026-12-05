@@ -1,0 +1,14 @@
+.account-shell{width:min(100%,46rem)}
+.account-shell .step-header{grid-template-columns:3rem 1fr auto}
+.account-shell #logout{white-space:nowrap;width:auto;padding:.5rem .7rem;min-height:2.5rem}
+.account-shell h2,.account-shell h3{margin:1.5rem 0 1rem}
+.account-shell select,.account-shell textarea{width:100%;padding:.8rem;border:1px solid #dedbd9;border-radius:.65rem;font:inherit;box-sizing:border-box}
+.account-shell form{margin:1rem 0 1.5rem}
+.account-shell #notice{white-space:pre-line;color:#7d3021;min-height:1.5em}
+.account-shell .image-control,.account-shell .menu-card{margin:1.2rem 0;padding:1rem;border:1px solid #dedbd9;border-radius:.8rem}
+.account-shell .saved-image{display:block;max-width:100%;max-height:12rem;object-fit:contain;margin:.8rem auto}
+.account-shell .image-control input{height:auto;padding:.5rem}
+.account-shell .small-action{margin:.5rem 0}
+.account-shell #restaurant-list button{margin-bottom:.7rem}
+.account-shell [hidden]{display:none!important}
+.account-shell input[type=range]{padding:0}

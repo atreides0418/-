@@ -39,11 +39,14 @@ const profileElements = {
 const signupData = { email: "", nickname: "", password: "", profile: null, accountType: "guest" };
 const defaultProfile = () => ({ nickname: "", bio: "", background: "tomato", border: "color", imageFile: null, zoom: 1, x: 0, y: 0 });
 let profile = defaultProfile();
+let legalDocuments=[];
+let signupPending=false;
+let createdSignupCredentials=null;
 
 const signupFields = {
   email: { input: document.querySelector("#email"), error: document.querySelector("#email-error"), validate: (value) => !value.trim() ? "이메일 주소를 입력해 주세요." : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim()) ? "" : "올바른 이메일 주소를 입력해 주세요." },
-  nickname: { input: document.querySelector("#nickname"), error: document.querySelector("#nickname-error"), validate: (value) => value.trim().length >= 2 && value.trim().length <= 20 ? "" : "닉네임은 2~20자로 입력해 주세요." },
-  password: { input: document.querySelector("#password"), error: document.querySelector("#password-error"), validate: (value) => value.length >= 8 ? "" : "비밀번호는 8자 이상으로 입력해 주세요." },
+  nickname: { input: document.querySelector("#nickname"), error: document.querySelector("#nickname-error"), validate: (value) => [...value.normalize('NFC').trim()].length >= 2 && [...value.normalize('NFC').trim()].length <= 20 ? "" : "닉네임은 2~20자로 입력해 주세요." },
+  password: { input: document.querySelector("#password"), error: document.querySelector("#password-error"), validate: (value) => [...value].length >= 8 && [...value].length <= 128 ? "" : "비밀번호는 8~128자로 입력해 주세요." },
 };
 
 const profileFields = {
@@ -81,7 +84,7 @@ function updateConsentState() {
   const checkedCount = consentItems.filter((item) => item.checked).length;
   allConsent.checked = checkedCount === consentItems.length;
   allConsent.indeterminate = checkedCount > 0 && checkedCount < consentItems.length;
-  completeButton.disabled = !requiredConsents.every((item) => item.checked);
+  completeButton.disabled = !legalDocuments.length || !requiredConsents.every((item) => item.checked);
 }
 
 function updateProfilePreview() {
@@ -92,7 +95,7 @@ function updateProfilePreview() {
   profileElements.nicknameCount.textContent = `${profile.nickname.length} / 20`;
   profileElements.bioCount.textContent = `${profile.bio.length} / 150`;
   profileElements.avatarImage.style.transform = `translate(${profile.x}%, ${profile.y}%) scale(${profile.zoom})`;
-  profileNextButton.disabled = !Object.values(profileFields).every((field) => validateField(field, false));
+  profileNextButton.disabled = signupPending || !Object.values(profileFields).every((field) => validateField(field, false));
 }
 
 function applyProfileInputs() {
@@ -127,48 +130,49 @@ function openDocument(kind) {
     const paragraph = document.createElement("p");
     title.textContent = heading; paragraph.textContent = text; section.append(title, paragraph); return section;
   }));
+  const current=legalDocuments.find(d=>d.type===(kind==='terms'?'service_terms':'personal_data_collection'));
+  if(current){const notice=document.createElement('p');notice.textContent='이번 가입에 적용되는 개발용 문서 ('+current.version+'): '+current.text;dialogContent.prepend(notice);}
   dialogLink.href = documentInfo.href; dialogLink.textContent = `${documentInfo.title} 전체 보기`; dialog.showModal();
 }
 
 function consentRecords() {
-  const now = new Date().toISOString();
-  return [
-    { type: "service_terms", version: "draft-2026-11", agreed: document.querySelector("#agree-terms").checked, agreedAt: now, source: "guest_signup" },
-    { type: "privacy_collection", version: "draft-2026-11", agreed: document.querySelector("#agree-privacy-collection").checked, agreedAt: now, source: "guest_signup" },
-  ];
+  if(!legalDocuments.length||!requiredConsents.every(item=>item.checked))throw new Error('필수 약관을 확인하고 동의해 주세요.');
+  return legalDocuments.map(d=>({type:d.type,version:d.version,agreed:true}));
 }
 
 async function submitGuestSignup() {
-  const endpoint = signupPage.dataset.signupEndpoint;
-  if (!endpoint) {
-    termsError.textContent = "가입 서버가 아직 연결되지 않았습니다. 회원정보와 프로필 설정은 이 화면에 그대로 유지됩니다.";
-    return;
-  }
-  completeButton.disabled = true; completeButton.textContent = "가입 처리 중…"; termsError.textContent = "";
-  const profilePayload = { nickname: signupData.nickname, bio: profile.bio.trim(), background: profile.background, avatarBorder: profile.border, avatarCrop: { zoom: profile.zoom, x: profile.x, y: profile.y } };
-  try {
-    let body;
-    const headers = {};
-    if (profile.imageFile) {
-      body = new FormData();
-      body.append("signup", JSON.stringify({ accountType: "guest", email: signupData.email, nickname: signupData.nickname, password: signupData.password, consents: consentRecords(), profile: profilePayload }));
-      body.append("avatar", profile.imageFile);
-    } else {
-      headers["Content-Type"] = "application/json";
-      body = JSON.stringify({ accountType: "guest", email: signupData.email, nickname: signupData.nickname, password: signupData.password, consents: consentRecords(), profile: profilePayload });
-    }
-    const response = await fetch(endpoint, { method: "POST", headers, credentials: "same-origin", body });
-    if (!response.ok) throw new Error("signup_failed");
-    const result = await response.json();
-    if (typeof result.redirectUrl !== "string" || !result.redirectUrl.startsWith("/")) throw new Error("missing_signup_redirect");
-    window.location.assign(result.redirectUrl);
-  } catch {
-    termsError.textContent = "가입을 완료하지 못했습니다. 잠시 후 다시 시도해 주세요.";
-    updateConsentState();
-  } finally {
-    completeButton.textContent = "동의하고 가입하기";
-  }
+  if(signupPending)return;
+  const status=document.querySelector('#profile-error');status.textContent='';
+  await HannamAPI.busy(profileNextButton,async()=>{
+    signupPending=true;
+    try {
+    const input={accountType:'guest',email:signupData.email,nickname:profile.nickname,password:signupData.password,consents:consentRecords(),
+      profile:{bio:profile.bio,background:profile.background,avatarBorder:profile.border,avatarCrop:{zoom:profile.zoom,x:profile.x,y:profile.y}}};
+    await finishSignup(input,profile.imageFile?[['avatar',profile.imageFile]]:[]);
+    }finally{signupPending=false;}
+  },status);
 }
+async function finishSignup(input,files) {
+  if(!input.email||!input.password)throw new Error('회원정보 입력 화면에서 이메일과 비밀번호를 먼저 입력해 주세요.');
+  let body=input;
+  if(files.length){body=new FormData();body.append('signup',JSON.stringify(input));files.forEach(([key,file])=>body.append(key,file));}
+  if(!createdSignupCredentials){
+    const result=await HannamAPI.request('/auth/signups',{method:'POST',body,allowAnonymous:true});
+    if(result.status!=='active')throw new Error('가입 결과를 확인할 수 없어요.');
+    createdSignupCredentials={email:input.email,password:input.password};
+  }
+  try{await HannamAPI.request('/auth/login',{method:'POST',body:createdSignupCredentials,allowAnonymous:true});}
+  catch(error){throw new Error('계정은 저장됐지만 자동 로그인에 실패했어요. 생성 버튼을 다시 누르면 로그인만 다시 시도해요. '+error.message);}
+  createdSignupCredentials=null;signupData.password='';signupFields.password.input.value='';location.assign('/home');
+}
+document.querySelector('#restaurant-submit').addEventListener('click',()=>HannamAPI.busy(document.querySelector('#restaurant-submit'),async()=>{
+  const r=restaurantProfile,files=[];
+  const bind=(key,image)=>{if(!image)return undefined;files.push([key,image.file]);return key;};
+  const restaurant={restaurantName:r.restaurantName,restaurantId:r.restaurantId,restaurantDescription:r.restaurantDescription,
+    profileFileKey:bind('restaurantPhoto',r.restaurantProfileImage),backgroundFileKey:bind('restaurantBackground',r.restaurantBackgroundImage),
+    menus:r.menus.map((m,i)=>({clientId:'menu'+i,menuName:m.menuName,menuPrice:m.menuPrice,menuDescription:m.menuDescription,imageFileKey:bind('menuPhoto'+i,m.menuImage)}))};
+  await finishSignup({accountType:'operator',email:signupData.email,nickname:signupData.nickname,password:signupData.password,consents:consentRecords(),restaurant},files);
+},document.querySelector('#restaurant-error')));
 
 Object.values(signupFields).forEach((field) => {
   field.input.addEventListener("blur", () => validateField(field));
@@ -217,6 +221,7 @@ window.addEventListener("popstate", (event) => {
 });
 createGuestAccountButton.addEventListener("click", () => {
   accountTypeError.textContent = "";
+  if(!profile.nickname){profile.nickname=signupData.nickname;applyProfileInputs();}
   showStep("profile");
   window.scrollTo(0, 0);
   document.querySelector("#profile-setup-title").focus({ preventScroll: true });
@@ -226,7 +231,7 @@ profileNextButton.addEventListener("click", () => {
   if (invalidField) return invalidField.input.focus();
   signupData.nickname = profile.nickname.trim();
   signupData.profile = { bio: profile.bio.trim(), background: profile.background, avatarBorder: profile.border, avatarCrop: { zoom: profile.zoom, x: profile.x, y: profile.y }, hasAvatar: Boolean(profile.imageFile) };
-  showStep("terms");
+  submitGuestSignup();
 });
 
 const clearGuestAvatar = attachImagePicker(
@@ -261,15 +266,14 @@ completeButton.addEventListener("click", () => {
   }
 
   termsError.textContent = "";
-  // 기존 흐름은 약관 동의 후 계정 유형을 선택하고, 프로필 설정을 마친 경우에만 최종 가입을 요청합니다.
-  if (!signupData.profile) {
-    showStep("account-type");
-    return;
-  }
-
-  submitGuestSignup();
+  showStep("account-type");
 });
 
 showStep("account");
 applyProfileInputs();
 updateConsentState();
+HannamAPI.request('/client-config',{allowAnonymous:true}).then(config=>{
+  const docs=config.consents.filter(d=>d.audience==='all'&&d.required);
+  if(docs.length!==2||!['service_terms','personal_data_collection'].every(type=>docs.some(d=>d.type===type&&d.text)))throw new Error('가입에 필요한 개발 약관이 준비되지 않았어요.');
+  legalDocuments=docs;document.querySelector('#legal-status').textContent='개발용 약관으로 테스트합니다. 정식 서비스 약관이 아닙니다. '+docs.map(d=>d.text).join(' ');updateConsentState();
+}).catch(error=>{document.querySelector('#legal-status').textContent=error.message;});

@@ -1,0 +1,27 @@
+/* API content only; the imported layout remains in home.css. */
+.home-user-actions { position:relative; }
+.home-user-menu { position:absolute; z-index:30; top:100%; right:0; width:min(19rem,85vw); max-height:65vh; overflow:auto; padding:1rem; border:1px solid #eaeaea; border-radius:1rem; background:white; box-shadow:0 8px 28px #0002; }
+.home-user-menu a,.home-user-menu button { display:block; margin:.6rem 0; font-size:.9rem; }
+.home-user-menu a,.home-post a,.home-status a,.empty-feed a { color:#a53212; }
+.home-user-menu p { font-size:.85rem; overflow-wrap:anywhere; }
+.home-status { margin:.7rem 0; font-size:.8rem; color:#666; }
+.home-feed.has-posts { display:block; }
+#home-posts { width:100%; min-width:0; }
+.home-post { min-width:0; padding:1.25rem 0; border-bottom:1px solid #eaeaea; scroll-snap-align:start; }
+.home-post-author { display:flex; align-items:center; gap:.7rem; margin-bottom:1rem; }
+.home-post-author img { width:2.5rem; height:2.5rem; border-radius:50%; object-fit:cover; }
+.home-post-author p,.home-post-author time { display:block; margin:.2rem 0; font-size:.8rem; color:#666; }
+.home-post-author strong,.home-post-caption { overflow-wrap:anywhere; }
+.home-post-media { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; }
+.home-post-media figure { flex:0 0 100%; min-width:0; margin:0; scroll-snap-align:start; }
+.home-post-media img,.home-post-media video { width:100%; height:min(58vh,36rem); object-fit:contain; background:#faf8f7; border-radius:.75rem; }
+.home-post-media figcaption { text-align:center; font-size:.75rem; color:#666; }
+.home-post-caption { white-space:pre-wrap; }
+.home-post>a { display:inline-block; margin-right:1rem; font-size:.85rem; }
+#home-more { margin-top:1rem; }
+.home-profile-avatar [hidden],.home-feed [hidden],.home-user-menu[hidden] { display:none; }
+@media(max-width:48rem) {
+  .home-screen { width:100%; min-width:0; }
+  .home-sidebar,.home-main-column,.home-aside { max-width:100%; min-width:0; }
+  .home-post-media img,.home-post-media video { height:48vh; }
+}

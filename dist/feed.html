@@ -1,0 +1,12 @@
+<!doctype html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>한남게이 | 최신 게시물</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/feed.css"></head>
+<body><header class="feed-header"><a href="/feed" class="feed-brand">한남게이</a><nav aria-label="계정 메뉴"><a href="/account">내 계정</a><button id="feed-logout" type="button">로그아웃</button></nav></header>
+<div class="feed-layout"><aside class="feed-nav" aria-label="피드 메뉴"><button id="all-posts" type="button">최신 게시물</button><button id="my-posts" type="button">내 게시물</button><button id="open-composer" type="button">게시물 작성</button><p>인증된 회원끼리 보는<br>최신순 피드입니다.</p></aside>
+<main><h2 id="feed-heading">최신 게시물</h2><p id="feed-status" role="status" aria-live="polite"></p><section id="feed-list" aria-label="게시물 목록"></section><p id="feed-empty" hidden>아직 게시물이 없어요. 첫 이야기를 올려보세요.</p><button id="load-more" type="button" hidden>게시물 더 보기</button></main>
+<aside class="feed-info"><h3>맛있는 순간을 나눠요</h3><p>사진과 짧은 영상을 올려보세요. 아래로 스크롤하면 다음 게시물을 볼 수 있어요.</p><p>개발 테스트 환경입니다. 가상 데이터로 이용해 주세요.</p></aside></div>
+<dialog id="post-composer" aria-labelledby="compose-heading"><form id="post-form"><header><h2 id="compose-heading">게시물 작성</h2><button type="button" id="close-composer" aria-label="작성창 닫기">×</button></header>
+<label for="post-target">게시 대상</label><select id="post-target"></select><p id="target-notice"></p>
+<label for="post-files">사진·영상 선택 (최대 5개)</label><input id="post-files" type="file" multiple accept="image/jpeg,image/png,image/webp,video/mp4" required>
+<p class="terms-notice">사진 5MiB, MP4(H.264/AAC) 영상 50MiB·60초 이하. 전체 업로드 최대 100MiB.</p><div id="post-previews" aria-label="선택한 미디어 미리보기"></div>
+<label for="post-caption">게시물 설명</label><textarea id="post-caption" rows="4" maxlength="2000"></textarea><progress id="post-progress" max="100" value="0" hidden></progress><p id="compose-status" role="status" aria-live="polite"></p><button id="publish-post" type="submit">게시하기</button></form></dialog>
+<dialog id="post-edit" aria-labelledby="edit-heading"><form id="edit-form"><h2 id="edit-heading">게시물 설명 수정</h2><label for="edit-caption">설명</label><textarea id="edit-caption" rows="5" maxlength="2000"></textarea><p id="edit-status" role="status"></p><button type="submit">수정 저장</button><button type="button" id="close-edit">취소</button></form></dialog>
+<script src="/api.js"></script><script src="/feed.js"></script></body></html>
